@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Garde - Étudiants Médecine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- En-tête de l'application -->
+        <header class="app-header">
+            <h1>Tableau de Garde</h1>
+            <p class="subtitle">Gestion des gardes étudiants en médecine</p>
+            
+            <!-- Navigation par onglets -->
+            <nav class="tab-navigation">
+                <button class="tab-button active" data-tab="admin">Gestion des Gardes</button>
+                <button class="tab-button" data-tab="student">Disponibilités Étudiants</button>
+            </nav>
+
+            <div class="header-controls">
+                <div class="date-selector">
+                    <select id="monthSelector" class="form-control">
+                        <option value="0">Janvier</option>
+                        <option value="1">Février</option>
+                        <option value="2">Mars</option>
+                        <option value="3">Avril</option>
+                        <option value="4">Mai</option>
+                        <option value="5">Juin</option>
+                        <option value="6">Juillet</option>
+                        <option value="7">Août</option>
+                        <option value="8">Septembre</option>
+                        <option value="9">Octobre</option>
+                        <option value="10">Novembre</option>
+                        <option value="11">Décembre</option>
+                    </select>
+                    <select id="yearSelector" class="form-control">
+                        <option value="2024">2024</option>
+                        <option value="2025" selected>2025</option>
+                        <option value="2026">2026</option>
+                    </select>
+                </div>
+                
+                <div class="action-buttons" id="adminActions">
+                    <button class="btn btn--secondary" id="manageStudentsBtn">
+                        Gérer Étudiants
+                    </button>
+                    <button class="btn btn--secondary" id="statisticsBtn">
+                        Statistiques
+                    </button>
+                    <button class="btn btn--primary" id="exportBtn">
+                        Exporter Planning
+                    </button>
+                </div>
+
+                <div class="action-buttons hidden" id="studentActions">
+                    <div class="student-selector">
+                        <label class="form-label" for="studentSelectorDropdown">Sélectionner l'étudiant :</label>
+                        <select id="studentSelectorDropdown" class="form-control">
+                            <option value="">-- Choisir un étudiant --</option>
+                        </select>
+                    </div>
+                    <button class="btn btn--secondary" id="quickSelectBtn">
+                        Actions Rapides
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- VOLET ADMINISTRATEUR -->
+        <main id="adminPanel" class="tab-content active">
+            <div class="calendar-container">
+                <div id="adminCalendar" class="calendar-grid">
+                    <!-- Le calendrier administrateur sera généré dynamiquement par JavaScript -->
+                </div>
+            </div>
+        </main>
+
+        <!-- VOLET ÉTUDIANT -->
+        <main id="studentPanel" class="tab-content hidden">
+            <div class="student-panel-header">
+                <div id="selectedStudentInfo" class="selected-student-info hidden">
+                    <h3>Disponibilités de <span id="selectedStudentName"></span></h3>
+                    <div class="availability-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">Créneaux disponibles :</span>
+                            <span id="availableCount" class="summary-value">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Créneaux non disponibles :</span>
+                            <span id="unavailableCount" class="summary-value">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Non renseigné :</span>
+                            <span id="unsetCount" class="summary-value">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="calendar-container">
+                <div id="studentCalendar" class="calendar-grid">
+                    <!-- Le calendrier étudiant sera généré dynamiquement par JavaScript -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Modal pour gérer les étudiants -->
+        <div id="studentModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Gestion des Étudiants</h2>
+                    <button class="modal-close" id="closeStudentModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-section">
+                        <h3>Ajouter un nouvel étudiant</h3>
+                        <form id="studentForm">
+                            <div class="form-group">
+                                <label class="form-label" for="studentNom">Nom</label>
+                                <input type="text" id="studentNom" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="studentPrenom">Prénom</label>
+                                <input type="text" id="studentPrenom" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="studentSpecialite">Spécialité</label>
+                                <input type="text" id="studentSpecialite" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn--primary">Ajouter Étudiant</button>
+                        </form>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>Liste des étudiants</h3>
+                        <div id="studentsList" class="students-list">
+                            <!-- Liste générée dynamiquement -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal pour attribuer une garde -->
+        <div id="assignModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Attribuer une garde</h2>
+                    <button class="modal-close" id="closeAssignModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="assignInfo" class="assign-info">
+                        <!-- Informations sur la garde à attribuer -->
+                    </div>
+                    <div id="availabilityInfo" class="availability-info">
+                        <!-- Informations sur les disponibilités -->
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="studentSelect">Sélectionner un étudiant</label>
+                        <select id="studentSelect" class="form-control">
+                            <option value="">-- Choisir un étudiant --</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn--secondary" id="cancelAssign">Annuler</button>
+                        <button class="btn btn--primary" id="confirmAssign">Confirmer</button>
+                        <button class="btn btn--outline" id="removeAssign" style="display: none;">Retirer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal pour les statistiques -->
+        <div id="statisticsModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Statistiques des Gardes</h2>
+                    <button class="modal-close" id="closeStatisticsModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="statisticsContent">
+                        <!-- Contenu des statistiques généré dynamiquement -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal pour actions rapides étudiants -->
+        <div id="quickSelectModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Actions Rapides</h2>
+                    <button class="modal-close" id="closeQuickSelectModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="quick-actions">
+                        <h3>Sélection par type de garde</h3>
+                        <div class="quick-action-grid">
+                            <button class="btn btn--outline" data-guard-type="VRM_JOUR" data-action="select-all">
+                                Tout sélectionner VRM Jour
+                            </button>
+                            <button class="btn btn--outline" data-guard-type="VRM_JOUR" data-action="deselect-all">
+                                Tout désélectionner VRM Jour
+                            </button>
+                            <button class="btn btn--outline" data-guard-type="VRM_NUIT" data-action="select-all">
+                                Tout sélectionner VRM Nuit
+                            </button>
+                            <button class="btn btn--outline" data-guard-type="VRM_NUIT" data-action="deselect-all">
+                                Tout désélectionner VRM Nuit
+                            </button>
+                            <button class="btn btn--outline" data-guard-type="VSAV_JOUR" data-action="select-all">
+                                Tout sélectionner VSAV Jour
+                            </button>
+                            <button class="btn btn--outline" data-guard-type="VSAV_JOUR" data-action="deselect-all">
+                                Tout désélectionner VSAV Jour
+                            </button>
+                            <button class="btn btn--outline" data-guard-type="VSAV_NUIT" data-action="select-all">
+                                Tout sélectionner VSAV Nuit
+                            </button>
+                            <button class="btn btn--outline" data-guard-type="VSAV_NUIT" data-action="deselect-all">
+                                Tout désélectionner VSAV Nuit
+                            </button>
+                        </div>
+                        
+                        <h3>Actions globales</h3>
+                        <div class="global-actions">
+                            <button class="btn btn--secondary" id="selectAllAvailabilities">
+                                Tout sélectionner ce mois
+                            </button>
+                            <button class="btn btn--secondary" id="deselectAllAvailabilities">
+                                Tout désélectionner ce mois
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
